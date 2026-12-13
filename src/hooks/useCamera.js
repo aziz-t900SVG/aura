@@ -57,14 +57,15 @@ export function useCamera() {
   const capture = useCallback(() => {
     const video = videoRef.current;
     if (!video || !video.videoWidth) return null;
-    const maxWidth = 1024;
+    // Free vision tiers are slow with large frames: cap the long edge.
+    const maxWidth = 900;
     const scale = Math.min(1, maxWidth / video.videoWidth);
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(video.videoWidth * scale);
     canvas.height = Math.round(video.videoHeight * scale);
     const context = canvas.getContext('2d');
     context.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
     setFrame(dataUrl);
     stop();
     return dataUrl;
