@@ -83,3 +83,37 @@ src/               React app
   components/      AICore, ChatPanel, VoicePanel, VisionPanel, StudyPanel, Dashboard…
   hooks/           useAura (state/streaming), useVoice, useCamera
 ```
+
+## Limits and access
+
+Aura is meant to be opened by people, not by scripts, and a public deployment
+must not burn the owner's free quota. Three knobs, all environment variables:
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `RATE_LIMIT_MAX` | `12` | requests per client IP inside one window |
+| `RATE_LIMIT_WINDOW_MS` | `60000` | the window length in ms |
+| `DAILY_LIMIT` | `600` | site-wide requests per day (UTC) |
+| `ACCESS_CODE` | *(empty)* | when set, visitors must enter this code once |
+
+When a limit is hit the API answers `429` with a message in Arabic and English
+(never a raw error), and the browser shows it in the chat panel:
+
+- `rate_limited` — too many requests from this client right now.
+- `daily_limit` — the site used its whole daily budget.
+
+### Optional access gate
+
+Set `ACCESS_CODE` and the site asks for it once; the server then keeps a signed,
+HttpOnly cookie for 30 days. Leave it empty and the site stays open to everyone.
+Nothing else changes: same UI, same chat, no account system.
+
+### One honest caveat
+
+Both counters live in the server process. On a long-lived server (Render, Fly, a
+VPS) they are exact. On serverless platforms such as Vercel each instance keeps
+its own counters, so the caps are best effort per instance — a burst can land on
+several instances and each will allow its own budget. That is still enough to
+stop one visitor from draining the quota. For exact global limits, back the
+counters with a shared store (Upstash Redis, Vercel KV) in
+`server/lib/rateLimit.js`; the interface there is two small functions.

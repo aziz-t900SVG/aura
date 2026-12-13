@@ -68,7 +68,9 @@ export const config = {
   maxHistoryMessages: num(process.env.MAX_HISTORY_MESSAGES, 24),
   maxImageBytes: num(process.env.MAX_IMAGE_BYTES, 6_000_000),
   rateLimitWindowMs: num(process.env.RATE_LIMIT_WINDOW_MS, 60_000),
-  rateLimitMax: num(process.env.RATE_LIMIT_MAX, 20),
+  rateLimitMax: num(process.env.RATE_LIMIT_MAX, 12),
+  dailyLimit: num(process.env.DAILY_LIMIT, 600),
+  accessCode: (process.env.ACCESS_CODE || '').trim(),
   maxOutputTokens: num(process.env.MAX_OUTPUT_TOKENS, 1600),
   firstTokenTimeoutMs: num(process.env.FIRST_TOKEN_TIMEOUT_MS, 20000),
 };

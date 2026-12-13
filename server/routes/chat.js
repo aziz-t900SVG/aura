@@ -3,6 +3,7 @@ import { config, isConfigured } from '../config.js';
 import { HttpError, asyncRoute } from '../lib/http.js';
 import { sanitizeImage, sanitizeMessages, sanitizeMode } from '../lib/validate.js';
 import { rateLimit } from '../lib/rateLimit.js';
+import { requireAccess } from '../lib/access.js';
 import { systemPromptFor } from '../lib/prompts.js';
 import { streamCompletion } from '../services/ai.js';
 
@@ -61,14 +62,14 @@ async function runCompletion({ req, res, messages, mode, imageDataUrl }) {
   }
 }
 
-router.post('/chat', limiter, asyncRoute(async (req, res) => {
+router.post('/chat', requireAccess, limiter, asyncRoute(async (req, res) => {
   requireConfig();
   const messages = sanitizeMessages(req.body?.messages);
   const mode = sanitizeMode(req.body?.mode);
   await runCompletion({ req, res, messages, mode });
 }));
 
-router.post('/vision', limiter, asyncRoute(async (req, res) => {
+router.post('/vision', requireAccess, limiter, asyncRoute(async (req, res) => {
   requireConfig();
   const question = String(req.body?.question || '').trim() || 'Describe what you see in this image.';
   const messages = sanitizeMessages([

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { config } from './config.js';
 import healthRouter from './routes/health.js';
 import chatRouter from './routes/chat.js';
+import { checkCode, grantCookie, accessRequired } from './lib/access.js';
 import { errorHandler, notFound } from './lib/http.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -24,6 +25,17 @@ export function createApp() {
 
   // Camera frames arrive as base64 data URLs, so the JSON cap is the image cap.
   app.use(express.json({ limit: `${Math.ceil(config.maxImageBytes / 1_000_000) + 2}mb` }));
+
+  app.post('/api/access', (req, res) => {
+    if (!accessRequired()) return res.json({ ok: true, accessRequired: false });
+    if (!checkCode(String(req.body?.code || '').trim())) {
+      return res.status(403).json({
+        error: { code: 'bad_code', message: 'الكود غير صحيح. / That access code is not right.' },
+      });
+    }
+    grantCookie(res);
+    return res.json({ ok: true, accessRequired: true });
+  });
 
   app.use('/api/health', healthRouter);
   app.use('/api', chatRouter);

@@ -50,13 +50,24 @@ export function useAura() {
     return () => clearTimeout(timer);
   }, [conversations, activeId, settings]);
 
-  useEffect(() => {
-    let alive = true;
-    getHealth()
-      .then((data) => { if (alive) setHealth({ loading: false, aiConfigured: Boolean(data.aiConfigured), model: data.model }); })
-      .catch(() => { if (alive) setHealth({ loading: false, aiConfigured: false, model: null }); });
-    return () => { alive = false; };
+  const refreshHealth = useCallback(async () => {
+    try {
+      const data = await getHealth();
+      setHealth({
+        loading: false,
+        aiConfigured: Boolean(data.aiConfigured),
+        model: data.model,
+        providerLabel: data.providerLabel,
+        keyEnv: data.keyEnv,
+        accessRequired: Boolean(data.accessRequired),
+        authorized: data.authorized !== false,
+      });
+    } catch {
+      setHealth((current) => ({ ...current, loading: false, aiConfigured: false }));
+    }
   }, []);
+
+  useEffect(() => { refreshHealth(); }, [refreshHealth]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -205,6 +216,7 @@ export function useAura() {
     error,
     setError,
     health,
+    refreshHealth,
     send,
     stop,
     clearActive,

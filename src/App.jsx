@@ -5,6 +5,7 @@ import VoicePanel from './components/VoicePanel.jsx';
 import VisionPanel from './components/VisionPanel.jsx';
 import StudyPanel, { STUDY_MODES } from './components/StudyPanel.jsx';
 import Dashboard from './components/Dashboard.jsx';
+import AccessGate from './components/AccessGate.jsx';
 import { useAura } from './hooks/useAura.js';
 import { useVoice } from './hooks/useVoice.js';
 import { AlertIcon, BookIcon, CameraIcon, ChatIcon, CoreMark, GridIcon, MicIcon, SettingsIcon } from './components/Icons.jsx';
@@ -104,6 +105,20 @@ export default function App() {
     setDraft('');
     voice.resetTranscript();
   };
+
+  if (!aura.health.loading && aura.health.accessRequired && !aura.health.authorized) {
+    return (
+      <div className="shell">
+        <div className="backdrop" aria-hidden="true">
+          <div className="backdrop__grad" />
+          <div className="backdrop__grid" />
+          <div className="backdrop__beam" />
+          <div className="backdrop__scan" />
+        </div>
+        <AccessGate onUnlocked={() => aura.refreshHealth()} />
+      </div>
+    );
+  }
 
   return (
     <div

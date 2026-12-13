@@ -19,6 +19,16 @@ async function readError(response) {
   return new ApiError(code, message, response.status);
 }
 
+export async function submitAccessCode(code) {
+  const response = await fetch('/api/access', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code }),
+  });
+  if (!response.ok) throw await readError(response);
+  return response.json();
+}
+
 export async function getHealth() {
   const response = await fetch('/api/health', { headers: { Accept: 'application/json' } });
   if (!response.ok) throw await readError(response);

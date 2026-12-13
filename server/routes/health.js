@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { config, isConfigured } from '../config.js';
 import { providerInfo } from '../services/ai.js';
+import { isAuthorized, accessRequired } from '../lib/access.js';
+import { budgetSnapshot } from '../lib/rateLimit.js';
 
 const router = Router();
 
@@ -15,6 +17,9 @@ router.get('/', async (req, res) => {
     visionModel: info?.visionModel || null,
     keyEnv: config.provider.keyEnv,
     docsUrl: config.provider.docs,
+    accessRequired: accessRequired(),
+    authorized: isAuthorized(req),
+    budget: budgetSnapshot(),
     limits: {
       maxMessageChars: config.maxMessageChars,
       maxHistoryMessages: config.maxHistoryMessages,
