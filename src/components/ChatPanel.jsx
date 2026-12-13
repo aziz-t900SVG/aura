@@ -31,6 +31,7 @@ export default function ChatPanel({
   setDraft,
   voice,
   mode,
+  keyEnv,
 }) {
   const scrollRef = useRef(null);
   const inputRef = useRef(null);
@@ -110,8 +111,9 @@ export default function ChatPanel({
             <span>
               {error.code === 'not_configured' ? (
                 <>
-                  <strong>Setup needed.</strong> The server has no OpenAI credential yet. Add{' '}
-                  <code>OPENAI_API_KEY</code> to the environment and reload. Everything else on this page works.
+                  <strong>Setup needed.</strong> The server has no AI credential yet. Add{' '}
+                  <code>{keyEnv || 'GEMINI_API_KEY'}</code> to the server environment and reload.
+                  Everything else on this page works.
                 </>
               ) : (
                 <><strong>Request failed.</strong> {error.message}</>

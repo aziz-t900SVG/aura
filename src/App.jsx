@@ -223,6 +223,7 @@ export default function App() {
                 setDraft={setDraft}
                 voice={voice}
                 mode={chatMode}
+                keyEnv={aura.health.keyEnv}
               />
             ) : null}
 
